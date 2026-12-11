@@ -96,3 +96,9 @@ export async function listarRespostas(): Promise<LinhaResposta[]> {
     LIMIT 100`;
   return linhas as LinhaResposta[];
 }
+
+export async function apagarResposta(sessao: string) {
+  const { sql, pronto } = conectar();
+  await pronto;
+  await sql`DELETE FROM respostas WHERE sessao = ${sessao}`;
+}

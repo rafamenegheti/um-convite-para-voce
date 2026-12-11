@@ -1,10 +1,11 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { diaPorValor } from "@/lib/config";
 import { bancoConfigurado, listarRespostas } from "@/lib/db";
 import { posterUrl } from "@/lib/tipos";
+import { Atualizar } from "./Atualizar";
+import { BotaoExcluir } from "./BotaoExcluir";
 
 export const metadata: Metadata = { title: "Respostas 💌", robots: { index: false, follow: false } };
 
@@ -23,7 +24,14 @@ export default function Pagina({ searchParams }: PageProps<"/respostas">) {
 async function Lista({ searchParams }: { searchParams: PageProps<"/respostas">["searchParams"] }) {
   const { chave } = await searchParams;
   const certa = process.env.ADMIN_KEY?.trim();
-  if (!certa || chave !== certa) notFound();
+  if (!certa) {
+    return (
+      <p className="vidro mt-6 rounded-2xl p-4 text-white/80">
+        Falta configurar a senha: crie a variável <b>ADMIN_KEY</b> na Vercel e faça um Redeploy.
+      </p>
+    );
+  }
+  if (chave !== certa) return <Entrar errou={typeof chave === "string" && chave.length > 0} />;
 
   if (!bancoConfigurado()) {
     return (
@@ -42,6 +50,8 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/respostas">["
     new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
 
   return (
+    <>
+    <Atualizar />
     <ul className="mt-6 space-y-4">
       {respostas.map((r) => {
         const d = diaPorValor(r.dia);
@@ -74,10 +84,34 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/respostas">["
               )}
               {r.recado && <p className="mt-2 rounded-xl bg-white/10 px-3 py-2 text-[14px]">💌 {r.recado}</p>}
               <p className="mt-2 text-[12px] text-white/45">atualizado em {quando(r.atualizado_em)}</p>
+              <BotaoExcluir sessao={r.sessao} chave={certa} />
             </div>
           </li>
         );
       })}
     </ul>
+    </>
+  );
+}
+
+function Entrar({ errou }: { errou: boolean }) {
+  return (
+    <form method="get" className="vidro mt-6 rounded-3xl p-5">
+      <label className="block text-[13px] font-extrabold uppercase tracking-[0.14em] text-rosa-200/85" htmlFor="chave">
+        🔒 senha (ADMIN_KEY)
+      </label>
+      <input
+        id="chave"
+        name="chave"
+        type="password"
+        autoComplete="current-password"
+        required
+        className="mt-3 w-full rounded-2xl border border-white/15 bg-white/10 px-4 py-3.5 text-[16px] font-bold text-white outline-none focus:border-rosa-300/70"
+      />
+      {errou && <p className="mt-2 text-[14px] font-bold text-rosa-200">senha errada 😅</p>}
+      <button className="botao-magico mt-4 flex min-h-[52px] w-full items-center justify-center rounded-full text-[16px] font-extrabold text-white">
+        Ver respostas 💌
+      </button>
+    </form>
   );
 }
