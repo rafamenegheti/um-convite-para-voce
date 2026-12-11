@@ -2,7 +2,7 @@
 
 import { AnimatePresence, MotionConfig, motion, type Variants } from "motion/react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { enviarResposta, guardar, lerSalvo } from "@/lib/sessao";
+import { conferirRespostaNoServidor, enviarResposta, guardar, lerSalvo, temRespostaSalva } from "@/lib/sessao";
 import type { Atividade as TipoAtividade, Filme, Resposta } from "@/lib/tipos";
 import { Atividade } from "./Atividade";
 import { Envelope } from "./Envelope";
@@ -30,7 +30,29 @@ const TRANSICAO: Variants = {
 
 type EstadoHistorico = { convite?: Etapa; ci?: number } & Record<string, unknown>;
 
-export default function Convite({ recomendados }: { recomendados: Filme[] }) {
+/** Antes de mostrar "encontro marcado", confere se a resposta ainda existe no banco. */
+export default function ConviteConferido({ recomendados }: { recomendados: Filme[] }) {
+  const [pronto, setPronto] = useState(() => !temRespostaSalva());
+  useEffect(() => {
+    if (pronto) return;
+    let vivo = true;
+    conferirRespostaNoServidor().finally(() => vivo && setPronto(true));
+    return () => {
+      vivo = false;
+    };
+  }, [pronto]);
+
+  if (!pronto) {
+    return (
+      <div className="grid h-dvh place-items-center">
+        <span className="animate-pulse text-[56px] drop-shadow-[0_0_24px_rgba(255,140,200,0.7)]">💌</span>
+      </div>
+    );
+  }
+  return <Convite recomendados={recomendados} />;
+}
+
+function Convite({ recomendados }: { recomendados: Filme[] }) {
   const [inicio] = useState(() => lerSalvo());
   const sessao = inicio.sessao;
   const enviadaAntes = inicio.enviada;

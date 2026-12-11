@@ -102,3 +102,10 @@ export async function apagarResposta(sessao: string) {
   await pronto;
   await sql`DELETE FROM respostas WHERE sessao = ${sessao}`;
 }
+
+export async function respostaExiste(sessao: string): Promise<boolean> {
+  const { sql, pronto } = conectar();
+  await pronto;
+  const linhas = await sql`SELECT 1 FROM respostas WHERE sessao = ${sessao} LIMIT 1`;
+  return linhas.length > 0;
+}

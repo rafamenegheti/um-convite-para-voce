@@ -1,6 +1,6 @@
-import { after } from "next/server";
+import { after, type NextRequest } from "next/server";
 import { avisarNoCelular } from "@/lib/aviso";
-import { salvarResposta } from "@/lib/db";
+import { bancoConfigurado, respostaExiste, salvarResposta } from "@/lib/db";
 import { validarResposta } from "@/lib/validar";
 
 export async function POST(req: Request) {
@@ -30,4 +30,17 @@ export async function POST(req: Request) {
   );
 
   return Response.json({ ok: true, salvo });
+}
+
+/** O celular dela pergunta se a resposta salva ainda existe (se você excluiu, o convite recomeça). */
+export async function GET(req: NextRequest) {
+  const sessao = req.nextUrl.searchParams.get("sessao") ?? "";
+  if (!/^[a-zA-Z0-9-]{8,64}$/.test(sessao)) return Response.json({ existe: null }, { status: 400 });
+  if (!bancoConfigurado()) return Response.json({ existe: null });
+  try {
+    return Response.json({ existe: await respostaExiste(sessao) }, { headers: { "cache-control": "no-store" } });
+  } catch (erro) {
+    console.error("[encontro] erro ao conferir resposta:", erro);
+    return Response.json({ existe: null }, { status: 500 });
+  }
 }

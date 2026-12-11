@@ -45,3 +45,33 @@ export async function enviarResposta(r: Resposta) {
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return (await res.json()) as { ok: boolean; salvo: boolean };
 }
+
+/** Lê o que está salvo sem criar nada. */
+function lerSemCriar(): Salvo | null {
+  try {
+    const s = JSON.parse(localStorage.getItem(CHAVE) ?? "null") as Salvo | null;
+    return s && typeof s.sessao === "string" ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+export function temRespostaSalva() {
+  if (new URLSearchParams(window.location.search).has("reset")) return false;
+  return !!lerSemCriar()?.enviada;
+}
+
+/** Se a resposta foi excluída no banco, esquece ela neste aparelho (o convite recomeça). */
+export async function conferirRespostaNoServidor() {
+  const s = lerSemCriar();
+  if (!s?.enviada) return;
+  try {
+    const res = await fetch(`/api/resposta?sessao=${encodeURIComponent(s.sessao)}`, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!res.ok) return;
+    const dados = (await res.json()) as { existe: boolean | null };
+    if (dados.existe === false) guardar({ sessao: s.sessao });
+  } catch {}
+}
