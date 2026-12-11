@@ -22,6 +22,8 @@ export type Resposta = {
   filme?: Filme | null;
   dia?: string;
   horario?: string;
+  /** o que ela vai comer (ou "Decidir na hora") */
+  comida?: string;
   recado?: string;
 };
 

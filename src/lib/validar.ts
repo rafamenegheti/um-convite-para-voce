@@ -38,5 +38,7 @@ export function validarResposta(entrada: unknown): Resultado {
     };
   }
 
-  return { ok: true, dados: { sessao, aceitou: true, atividade, filme, dia, horario, recado } };
+  const comida = texto(o.comida, 80);
+
+  return { ok: true, dados: { sessao, aceitou: true, atividade, filme, dia, horario, comida, recado } };
 }

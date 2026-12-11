@@ -14,6 +14,7 @@ export type LinhaResposta = {
   dia: string | null;
   horario: string | null;
   recado: string | null;
+  comida: string | null;
   user_agent: string | null;
   criado_em: string;
   atualizado_em: string;
@@ -47,7 +48,9 @@ function conectar() {
         user_agent    TEXT,
         criado_em     TIMESTAMPTZ NOT NULL DEFAULT now(),
         atualizado_em TIMESTAMPTZ NOT NULL DEFAULT now()
-      )`.catch((erro) => {
+      )`
+      .then(() => sql`ALTER TABLE respostas ADD COLUMN IF NOT EXISTS comida TEXT`)
+      .catch((erro) => {
       tabelaPronta = null;
       throw erro;
     });
@@ -66,10 +69,10 @@ export async function salvarResposta(r: Resposta, userAgent: string | null): Pro
   const f = r.filme ?? null;
   await sql`
     INSERT INTO respostas
-      (sessao, aceitou, atividade, filme_id, filme_titulo, filme_ano, filme_poster, dia, horario, recado, user_agent)
+      (sessao, aceitou, atividade, filme_id, filme_titulo, filme_ano, filme_poster, dia, horario, comida, recado, user_agent)
     VALUES
       (${r.sessao}, ${r.aceitou}, ${r.atividade ?? null}, ${f?.id ?? null}, ${f?.titulo ?? null},
-       ${f?.ano ?? null}, ${f?.poster ?? null}, ${r.dia ?? null}, ${r.horario ?? null}, ${r.recado ?? null}, ${userAgent})
+       ${f?.ano ?? null}, ${f?.poster ?? null}, ${r.dia ?? null}, ${r.horario ?? null}, ${r.comida ?? null}, ${r.recado ?? null}, ${userAgent})
     ON CONFLICT (sessao) DO UPDATE SET
       aceitou = EXCLUDED.aceitou,
       atividade = EXCLUDED.atividade,
@@ -79,6 +82,7 @@ export async function salvarResposta(r: Resposta, userAgent: string | null): Pro
       filme_poster = EXCLUDED.filme_poster,
       dia = EXCLUDED.dia,
       horario = EXCLUDED.horario,
+      comida = EXCLUDED.comida,
       recado = EXCLUDED.recado,
       user_agent = EXCLUDED.user_agent,
       atualizado_em = now()`;
@@ -90,7 +94,7 @@ export async function listarRespostas(): Promise<LinhaResposta[]> {
   await pronto;
   const linhas = await sql`
     SELECT sessao, aceitou, atividade, filme_id, filme_titulo, filme_ano, filme_poster, dia, horario,
-           recado, user_agent, criado_em::text AS criado_em, atualizado_em::text AS atualizado_em
+           comida, recado, user_agent, criado_em::text AS criado_em, atualizado_em::text AS atualizado_em
     FROM respostas
     ORDER BY atualizado_em DESC
     LIMIT 100`;

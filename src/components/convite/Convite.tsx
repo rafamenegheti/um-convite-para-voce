@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { conferirRespostaNoServidor, enviarResposta, guardar, lerSalvo, temRespostaSalva } from "@/lib/sessao";
 import type { Atividade as TipoAtividade, Filme, Resposta } from "@/lib/tipos";
 import { Atividade } from "./Atividade";
+import { Comida } from "./Comida";
 import { Envelope } from "./Envelope";
 import { EscolherFilme } from "./EscolherFilme";
 import { Final } from "./Final";
@@ -14,9 +15,9 @@ import { Recusa } from "./Recusa";
 import { Resumo } from "./Resumo";
 import { Topo } from "./ui";
 
-type Etapa = "envelope" | "pergunta" | "atividade" | "filme" | "quando" | "resumo" | "final" | "recusa";
+type Etapa = "envelope" | "pergunta" | "atividade" | "filme" | "quando" | "comida" | "resumo" | "final" | "recusa";
 
-const COM_TOPO: Etapa[] = ["atividade", "filme", "quando", "resumo"];
+const COM_TOPO: Etapa[] = ["atividade", "filme", "quando", "comida", "resumo"];
 
 // direção 1 = avançar, -1 = voltar, 0 = zoom (envelope → cartinha)
 const TRANSICAO: Variants = {
@@ -64,6 +65,7 @@ function Convite({ recomendados }: { recomendados: Filme[] }) {
   const [filme, setFilme] = useState<Filme | null>(enviadaAntes?.filme ?? null);
   const [dia, setDia] = useState<string | null>(enviadaAntes?.dia ?? null);
   const [horario, setHorario] = useState<string | null>(enviadaAntes?.horario ?? null);
+  const [comida, setComida] = useState<string | null>(enviadaAntes?.comida ?? null);
   const [recado, setRecado] = useState(enviadaAntes?.aceitou ? (enviadaAntes.recado ?? "") : "");
   const [confirmada, setConfirmada] = useState(!!enviadaAntes?.aceitou);
   const [enviando, setEnviando] = useState(false);
@@ -104,7 +106,8 @@ function Convite({ recomendados }: { recomendados: Filme[] }) {
     recusa: true,
     filme: atividade === "filme",
     quando: !!atividade && temFilme,
-    resumo: !!atividade && temFilme && !!dia && !!horario,
+    comida: !!atividade && temFilme && !!dia && !!horario,
+    resumo: !!atividade && temFilme && !!dia && !!horario && !!comida,
     final: confirmada && !!atividade && temFilme && !!dia && !!horario,
   };
   const visivel: Etapa = valida[etapa] ? etapa : "pergunta";
@@ -123,6 +126,7 @@ function Convite({ recomendados }: { recomendados: Filme[] }) {
       filme: filmeEnviado,
       dia,
       horario,
+      comida: comida ?? undefined,
       recado: recado.trim() || undefined,
     };
     setEnviando(true);
@@ -157,7 +161,7 @@ function Convite({ recomendados }: { recomendados: Filme[] }) {
 
   // ── telas ──
   const caminho: Etapa[] =
-    atividade === "conversar" ? ["atividade", "quando", "resumo"] : ["atividade", "filme", "quando", "resumo"];
+    atividade === "conversar" ? ["atividade", "quando", "comida", "resumo"] : ["atividade", "filme", "quando", "comida", "resumo"];
   const posicao = caminho.indexOf(visivel);
   const progresso = posicao < 0 ? 0 : (posicao + 1) / caminho.length;
 
@@ -187,8 +191,11 @@ function Convite({ recomendados }: { recomendados: Filme[] }) {
       break;
     case "quando":
       tela = (
-        <Quando dia={dia} horario={horario} onDia={setDia} onHorario={setHorario} onContinuar={() => ir("resumo")} />
+        <Quando dia={dia} horario={horario} onDia={setDia} onHorario={setHorario} onContinuar={() => ir("comida")} />
       );
+      break;
+    case "comida":
+      tela = <Comida comida={comida} onComida={setComida} onContinuar={() => ir("resumo")} />;
       break;
     case "resumo":
       tela = (
@@ -197,6 +204,7 @@ function Convite({ recomendados }: { recomendados: Filme[] }) {
           filme={atividade === "filme" ? filme : null}
           dia={dia!}
           horario={horario!}
+          comida={comida}
           recado={recado}
           onRecado={setRecado}
           enviando={enviando}
@@ -212,6 +220,7 @@ function Convite({ recomendados }: { recomendados: Filme[] }) {
           filme={atividade === "filme" ? filme : null}
           dia={dia!}
           horario={horario!}
+          comida={comida}
           comemorarAoAbrir
           onMudar={() => ir("atividade")}
         />

@@ -49,3 +49,20 @@ export const momento = (dia: string, horario: string) =>
 /** true se esse horário já passou (com 10 min de folga). */
 export const jaPassou = (dia: string, horario: string, agora = Date.now()) =>
   momento(dia, horario).getTime() < agora + 10 * 60 * 1000;
+
+/** Opções de comida (ela também pode escrever outra ou "decidir na hora"). */
+export const COMIDAS = [
+  { emoji: "🍕", nome: "Pizza" },
+  { emoji: "🍔", nome: "Hambúrguer" },
+  { emoji: "🍣", nome: "Sushi" },
+  { emoji: "🍝", nome: "Massa" },
+  { emoji: "🌭", nome: "Cachorro-quente" },
+  { emoji: "🥟", nome: "Pastel" },
+  { emoji: "🍿", nome: "Pipoca" },
+  { emoji: "🍫", nome: "Docinhos" },
+] as const;
+
+export const DECIDIR_NA_HORA = "Decidir na hora";
+
+/** Texto curto da comida pra mostrar no ingresso, na tela final e no aviso. */
+export const textoComida = (c: string) => (c === DECIDIR_NA_HORA ? "🍽️ comida: decide na hora" : `🍽️ ${c}`);

@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { diaPorValor } from "@/lib/config";
+import { diaPorValor, textoComida } from "@/lib/config";
 import { bancoConfigurado, listarRespostas } from "@/lib/db";
 import { posterUrl } from "@/lib/tipos";
 import { Atualizar } from "./Atualizar";
@@ -80,6 +80,7 @@ async function Lista({ searchParams }: { searchParams: PageProps<"/respostas">["
                   <p className="text-white/85">
                     📅 {d ? `${d.semana}, ${d.dia}/12` : r.dia} às {r.horario}
                   </p>
+                  {r.comida && <p className="text-white/85">{textoComida(r.comida)}</p>}
                 </>
               )}
               {r.recado && <p className="mt-2 rounded-xl bg-white/10 px-3 py-2 text-[14px]">💌 {r.recado}</p>}

@@ -10,6 +10,7 @@ export function Resumo({
   filme,
   dia,
   horario,
+  comida,
   recado,
   onRecado,
   enviando,
@@ -20,6 +21,7 @@ export function Resumo({
   filme: Filme | null;
   dia: string;
   horario: string;
+  comida: string | null;
   recado: string;
   onRecado: (r: string) => void;
   enviando: boolean;
@@ -38,7 +40,7 @@ export function Resumo({
           transition={{ type: "spring", stiffness: 110, damping: 13, delay: 0.1 }}
           className="mt-8"
         >
-          <Ingresso atividade={atividade} filme={filme} dia={dia} horario={horario} />
+          <Ingresso atividade={atividade} filme={filme} dia={dia} horario={horario} comida={comida} />
         </motion.div>
 
         <label className="mt-10 block">

@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { linkGoogleAgenda, montarEvento } from "@/lib/agenda";
-import { config, diaPorValor, momento } from "@/lib/config";
+import { config, diaPorValor, momento, textoComida } from "@/lib/config";
 import type { Atividade, Filme } from "@/lib/tipos";
 import { Unicornio } from "../Unicornio";
 import { useAgora } from "./ui";
@@ -44,6 +44,7 @@ export function Final({
   filme,
   dia,
   horario,
+  comida,
   comemorarAoAbrir,
   onMudar,
 }: {
@@ -51,6 +52,7 @@ export function Final({
   filme: Filme | null;
   dia: string;
   horario: string;
+  comida: string | null;
   comemorarAoAbrir: boolean;
   onMudar: () => void;
 }) {
@@ -104,6 +106,7 @@ export function Final({
           📅 {d?.semana}, {d?.dia} de dezembro · {horario}
         </p>
         <p>{tituloFilme ? `🍿 ${tituloFilme}` : "💬 só a gente conversando"}</p>
+        {comida && <p>{textoComida(comida)}</p>}
       </motion.div>
 
       <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.6 }}>

@@ -1,4 +1,4 @@
-import { diaPorValor } from "./config";
+import { diaPorValor, textoComida } from "./config";
 import type { Resposta } from "./tipos";
 
 /**
@@ -25,6 +25,7 @@ export async function avisarNoCelular(r: Resposta) {
         : "💬 Só conversar",
     );
     linhas.push(`📅 ${dia ? `${dia.semana}, ${dia.dia}/12` : r.dia} às ${r.horario}`);
+    if (r.comida) linhas.push(textoComida(r.comida));
   } else {
     titulo = "Ela respondeu o convite";
     tags = ["purple_heart"];

@@ -1,6 +1,6 @@
 "use client";
 
-import { config, diaPorValor } from "@/lib/config";
+import { config, diaPorValor, textoComida } from "@/lib/config";
 import type { Atividade, Filme } from "@/lib/tipos";
 import { Poster } from "./ui";
 
@@ -11,11 +11,13 @@ export function Ingresso({
   filme,
   dia,
   horario,
+  comida,
 }: {
   atividade: Atividade;
   filme: Filme | null;
   dia: string;
   horario: string;
+  comida?: string | null;
 }) {
   const d = diaPorValor(dia);
   const eFilme = atividade === "filme" && filme;
@@ -42,6 +44,7 @@ export function Ingresso({
             <p className="mt-2.5 font-mao text-[20px] leading-none text-tinta-700">
               {eFilme ? "pipoca liberada 🍿" : "sem hora pra acabar ✨"}
             </p>
+            {comida && <p className="mt-2 line-clamp-2 text-[13px] font-extrabold leading-snug text-tinta-700">{textoComida(comida)}</p>}
           </div>
         </div>
       </div>
