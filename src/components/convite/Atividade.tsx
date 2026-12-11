@@ -60,7 +60,7 @@ export function Atividade({
           rotulo="cineminha"
           titulo="Assistir um filme"
           emoji="🍿"
-          texto="a gente dá play junto e comenta tudo (até os spoilers)"
+          texto="eu compartilho a tela na salinha e a gente assiste juntinho, comentando tudo"
           ilustracao={<Pipoca />}
           atraso={0.25}
           onClick={(el) => escolher("filme", el)}

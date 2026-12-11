@@ -27,7 +27,7 @@ export function montarEvento(dados: {
 
   const descricao = [
     dados.atividade === "filme"
-      ? `Cineminha a distância: ${dados.filme ?? "filme surpresa"} 🍿`
+      ? `Cineminha a distância: ${dados.filme ?? "filme surpresa"} 🍿 (tela compartilhada na salinha)`
       : "Conversa boa, sem hora pra acabar 💬",
     config.salinha.link ? `Entrar na salinha: ${config.salinha.link}` : null,
     "🦄✨",

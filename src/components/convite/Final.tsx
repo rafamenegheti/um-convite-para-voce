@@ -118,7 +118,7 @@ export function Final({
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.75, type: "spring", stiffness: 160, damping: 18 }}
       >
-        <Salinha alvo={alvo} />
+        <Salinha alvo={alvo} filme={!!tituloFilme} />
       </motion.div>
 
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9 }} className="mt-6">
@@ -201,7 +201,7 @@ function Contagem({ alvo }: { alvo: number }) {
   );
 }
 
-function Salinha({ alvo }: { alvo: number }) {
+function Salinha({ alvo, filme }: { alvo: number; filme: boolean }) {
   const agora = useAgora(30_000);
   const link = config.salinha.link.trim();
   const ehAgora = agora > 0 && alvo - agora < 15 * 60_000;
@@ -227,7 +227,9 @@ function Salinha({ alvo }: { alvo: number }) {
       {link ? (
         <>
           <p className="mt-3.5 text-[15px] font-semibold leading-snug text-white/75">
-            na hora marcada é só entrar por aqui. vou estar te esperando 🥹
+            {filme
+              ? "na hora marcada é só entrar por aqui. eu compartilho a tela e a gente assiste juntinho 🍿"
+              : "na hora marcada é só entrar por aqui. vou estar te esperando 🥹"}
           </p>
           <motion.a
             href={link}
